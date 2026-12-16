@@ -1,0 +1,8 @@
+/luarocks.bat
+/lua.bat
+/lua_modules
+/.luarocks
+.DS_Store
+
+# built per machine from its wallpaper (shell/make-glass.ps1)
+/glass.png
