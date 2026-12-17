@@ -6,7 +6,7 @@ __wez_prompt() {
     printf '\033]7;file://%s%s\033\\' "${HOSTNAME:-$HOST}" "$url"
     __wez_branch=$(git symbolic-ref --short -q HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
     __wez_branch=${__wez_branch:+ $__wez_branch}
-    local arrow='38;2;224;138;106' e=$'\033'
+    local arrow='38;2;167;139;250' e=$'\033'
     [ $ok -eq 0 ] || arrow=31
     if [ -n "$ZSH_VERSION" ]; then
         PROMPT="%{$e[38;2;217;218;224m%}%~%{$e[38;2;160;162;174m%}${__wez_branch//\%/%%} %{$e[${arrow}m%}❯%{$e[0m%} "

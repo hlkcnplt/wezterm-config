@@ -1,4 +1,4 @@
--- Quiet charcoal with a single terracotta accent
+-- Quiet charcoal with a single violet accent
 local ink = {
    bg      = '#17181c',
    raised  = '#26282f',
@@ -6,7 +6,7 @@ local ink = {
    dim     = '#a0a2ae',
    text    = '#d9dae0',
    bright  = '#f1f1f4',
-   accent  = '#e08a6a',
+   accent  = '#a78bfa',
 }
 
 return {

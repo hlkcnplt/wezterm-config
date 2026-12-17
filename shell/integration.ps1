@@ -32,7 +32,7 @@ function global:prompt {
         elseif ($full.StartsWith("$HOME\")) { $name = '~' + $full.Substring($HOME.Length) }
         else { $name = $full }
     }
-    $arrow = if ($ok) { '38;2;224;138;106' } else { '31' }
+    $arrow = if ($ok) { '38;2;167;139;250' } else { '31' }
     $out = "$osc$e[38;2;217;218;224m$name"
     if ($branch) { $out += " $e[38;2;160;162;174m$branch" }
     "$out $e[${arrow}m$([char]0x276F)$e[0m "
