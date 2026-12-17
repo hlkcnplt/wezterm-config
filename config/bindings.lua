@@ -5,8 +5,9 @@ local act = wezterm.action
 -- Layout rules (US + Turkish Q):
 --   * No CTRL|ALT: Windows treats it as AltGr, which Turkish Q needs for [ ] \ { } @ etc.
 --   * No punctuation keys and no `i`: they differ between the two layouts.
---   * No ALT+letter / ALT+arrow: Claude Code uses them (ALT+V paste image, ALT+P model, ...).
-local CS = 'CTRL|SHIFT'
+--   * No ALT+letter (except ALT+T, new tab) / ALT+arrow: Claude Code uses them (ALT+V paste image, ALT+P model, ...).
+--   * Main modifier is ALT+SHIFT (easier to reach than CTRL). Mac keeps CTRL+SHIFT: Option types symbols.
+local MOD = platform.is_mac and 'CTRL|SHIFT' or 'ALT|SHIFT'
 
 local claude_cmd = { args = platform.claude, domain = 'CurrentPaneDomain' }
 
@@ -31,10 +32,10 @@ local keys = {
    { key = 'F5',  mods = 'NONE', action = act.ShowLauncherArgs({ flags = 'FUZZY|WORKSPACES' }) },
    { key = 'F11', mods = 'NONE', action = act.ToggleFullScreen },
    { key = 'F12', mods = 'NONE', action = act.ShowDebugOverlay },
-   { key = 'f',   mods = CS,     action = act.Search({ CaseInSensitiveString = '' }) },
+   { key = 'f',   mods = MOD,     action = act.Search({ CaseInSensitiveString = '' }) },
    {
       key = 'u',
-      mods = CS,
+      mods = MOD,
       action = act.QuickSelectArgs({
          label = 'open url',
          patterns = {
@@ -53,14 +54,14 @@ local keys = {
    },
 
    -- claude --
-   { key = 'a',     mods = CS,      action = act.SplitHorizontal(claude_cmd) },
-   { key = 'q',     mods = CS,      action = act.SpawnCommandInNewTab(claude_cmd) },
+   { key = 'a',     mods = MOD,      action = act.SplitHorizontal(claude_cmd) },
+   { key = 'q',     mods = MOD,      action = act.SpawnCommandInNewTab(claude_cmd) },
    -- ESC+CR: new line in the prompt instead of submitting
    { key = 'Enter', mods = 'SHIFT', action = act.SendString('\x1b\r') },
 
    -- copy/paste --
-   { key = 'c', mods = CS,     action = act.CopyTo('Clipboard') },
-   { key = 'v', mods = CS,     action = act.PasteFrom('Clipboard') },
+   { key = 'c', mods = MOD,     action = act.CopyTo('Clipboard') },
+   { key = 'v', mods = MOD,     action = act.PasteFrom('Clipboard') },
    { key = 'v', mods = 'CTRL', action = act.PasteFrom('Clipboard') },
    {
       -- copy when text is selected, otherwise interrupt as usual
@@ -77,46 +78,46 @@ local keys = {
    },
 
    -- tabs --
-   { key = 't',        mods = CS,     action = act.SpawnTab('CurrentPaneDomain') },
+   { key = 't',        mods = platform.is_mac and MOD or 'ALT', action = act.SpawnTab('CurrentPaneDomain') },
    { key = 'Tab',      mods = 'CTRL', action = act.ActivateTabRelative(1) },
-   { key = 'Tab',      mods = CS,     action = act.ActivateTabRelative(-1) },
-   { key = 'PageUp',   mods = CS,     action = act.MoveTabRelative(-1) },
-   { key = 'PageDown', mods = CS,     action = act.MoveTabRelative(1) },
+   { key = 'Tab',      mods = 'CTRL|SHIFT',     action = act.ActivateTabRelative(-1) },
+   { key = 'PageUp',   mods = MOD,     action = act.MoveTabRelative(-1) },
+   { key = 'PageDown', mods = MOD,     action = act.MoveTabRelative(1) },
    { key = 'F6',       mods = 'NONE', action = act.EmitEvent('tabs.manual-update-tab-title') },
    { key = 'F6',       mods = 'SHIFT', action = act.EmitEvent('tabs.reset-tab-title') },
    { key = 'F7',       mods = 'NONE', action = act.EmitEvent('tabs.toggle-tab-bar') },
 
    -- window --
-   { key = 'n', mods = CS, action = act.SpawnWindow },
-   { key = 'm', mods = CS, action = act.Hide },
+   { key = 'n', mods = MOD, action = act.SpawnWindow },
+   { key = 'm', mods = MOD, action = act.Hide },
    {
       key = 'Enter',
-      mods = CS,
+      mods = MOD,
       action = wezterm.action_callback(function(window, _pane)
          require('utils.fill-screen')(window)
       end)
    },
 
    -- panes --
-   { key = 'd',          mods = CS, action = act.SplitHorizontal({ domain = 'CurrentPaneDomain' }) },
-   { key = 'e',          mods = CS, action = act.SplitVertical({ domain = 'CurrentPaneDomain' }) },
-   { key = 'z',          mods = CS, action = act.TogglePaneZoomState },
-   { key = 'w',          mods = CS, action = act.CloseCurrentPane({ confirm = true }) },
-   { key = 'k', mods = CS, action = act.ActivatePaneDirection('Up') },
-   { key = 'j', mods = CS, action = act.ActivatePaneDirection('Down') },
-   { key = 'h', mods = CS, action = act.ActivatePaneDirection('Left') },
-   { key = 'l', mods = CS, action = act.ActivatePaneDirection('Right') },
+   { key = 'd',          mods = MOD, action = act.SplitHorizontal({ domain = 'CurrentPaneDomain' }) },
+   { key = 'e',          mods = MOD, action = act.SplitVertical({ domain = 'CurrentPaneDomain' }) },
+   { key = 'z',          mods = MOD, action = act.TogglePaneZoomState },
+   { key = 'w',          mods = MOD, action = act.CloseCurrentPane({ confirm = true }) },
+   { key = 'k', mods = MOD, action = act.ActivatePaneDirection('Up') },
+   { key = 'j', mods = MOD, action = act.ActivatePaneDirection('Down') },
+   { key = 'h', mods = MOD, action = act.ActivatePaneDirection('Left') },
+   { key = 'l', mods = MOD, action = act.ActivatePaneDirection('Right') },
    {
       key = 's',
-      mods = CS,
+      mods = MOD,
       action = act.PaneSelect({ alphabet = '1234567890', mode = 'SwapWithActiveKeepFocus' }),
    },
 
    -- scroll --
    { key = 'PageUp',   mods = 'NONE',  action = page_key('PageUp', -0.75) },
    { key = 'PageDown', mods = 'NONE',  action = page_key('PageDown', 0.75) },
-   { key = 'Home',     mods = CS,      action = act.ScrollToTop },
-   { key = 'End',      mods = CS,      action = act.ScrollToBottom },
+   { key = 'Home',     mods = MOD,      action = act.ScrollToTop },
+   { key = 'End',      mods = MOD,      action = act.ScrollToBottom },
 
    -- font size (also CTRL + mouse wheel) --
    { key = '0', mods = 'CTRL', action = act.ResetFontSize },
@@ -124,7 +125,7 @@ local keys = {
    -- resize mode: hjkl = pane size, PageUp/PageDown = font size --
    {
       key = 'r',
-      mods = CS,
+      mods = MOD,
       action = act.ActivateKeyTable({
          name = 'resize',
          one_shot = false,
