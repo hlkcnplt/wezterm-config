@@ -169,6 +169,12 @@ local key_tables = {
 
 ---@type MouseBinding[]
 local mouse_bindings = {
+   -- drag the window from anywhere: hold the main modifier (Alt+Shift) and drag
+   {
+      event = { Drag = { streak = 1, button = 'Left' } },
+      mods = MOD,
+      action = act.StartWindowDrag,
+   },
    -- Ctrl-click will open the link under the mouse cursor
    {
       event = { Up = { streak = 1, button = 'Left' } },

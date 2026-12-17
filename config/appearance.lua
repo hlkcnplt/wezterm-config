@@ -38,8 +38,9 @@ return {
    command_palette_rows = 25,
 
    -- window
-   -- fully borderless; a Mac window without RESIZE can't be moved or resized
-   window_decorations = platform.is_mac and 'RESIZE' or 'NONE',
+   -- no title bar, but keep the resizable frame: without it Windows can't snap (Win+Arrow)
+   -- or drag the window, and a Mac window can't be moved or resized
+   window_decorations = 'RESIZE',
    window_padding = {
       left = 20,
       right = 20,
@@ -52,8 +53,9 @@ return {
       active_titlebar_bg = ink.palette.bg,
    },
    inactive_pane_hsb = {
-      saturation = 0.9,
-      brightness = 0.7,
+      -- dim other panes strongly so the active one stands out
+      saturation = 0.6,
+      brightness = 0.45,
    },
 
    visual_bell = {
