@@ -1,8 +1,9 @@
--- tmux-style bottom bar:  [workspace/mode]  tabs ...            folder  branch  cpu  ram  battery  [time]
+-- tmux-style bottom bar:  [workspace/mode]  tabs ...   cat   folder  branch  cpu  ram  battery  [time]
 local wezterm = require('wezterm')
 local ink = require('colors.ink').palette
 local folder = require('events.tabs').folder
 local sysinfo = require('utils.sysinfo')
+local cat = require('utils.cat')
 
 local nf = wezterm.nerdfonts
 local CLEAR = 'rgba(0, 0, 0, 0)'
@@ -78,7 +79,18 @@ M.setup = function()
          add(right, CLEAR, low and ink.accent or ink.text, text)
       end
       add(right, ink.raised, ink.bright, wezterm.strftime('  %d.%m  %H:%M  '))
-      window:set_right_status(wezterm.format(right))
+
+      -- middle: the cat. With many tabs open WezTerm cuts this side first, so it hides behind them
+      local width = 0
+      for _, item in ipairs(right) do
+         width = width + (item.Text and wezterm.column_width(item.Text) or 0)
+      end
+      local tab = window:active_tab()
+      local middle = {}
+      if tab then
+         add(middle, CLEAR, ink.accent, cat(tab:get_size().cols, width))
+      end
+      window:set_right_status(wezterm.format(middle) .. wezterm.format(right))
    end)
 end
 
