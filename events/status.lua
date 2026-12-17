@@ -1,7 +1,8 @@
--- tmux-style bottom bar:  [workspace/mode]  tabs ...            folder  branch  battery  [time]
+-- tmux-style bottom bar:  [workspace/mode]  tabs ...            folder  branch  cpu  ram  battery  [time]
 local wezterm = require('wezterm')
 local ink = require('colors.ink').palette
 local folder = require('events.tabs').folder
+local sysinfo = require('utils.sysinfo')
 
 local nf = wezterm.nerdfonts
 local CLEAR = 'rgba(0, 0, 0, 0)'
@@ -64,6 +65,12 @@ M.setup = function()
             add(right, CLEAR, ink.accent, nf.dev_git_branch .. ' ')
             add(right, CLEAR, ink.text, wezterm.truncate_right(ref, 28) .. '   ')
          end
+      end
+      local cpu, ram = sysinfo()
+      for _, item in ipairs(cpu and { { 'CPU', cpu }, { 'RAM', ram } } or {}) do
+         add(right, CLEAR, ink.dim, item[1] .. ' ')
+         -- fixed width, so the bar doesn't jump; accent when nearly full
+         add(right, CLEAR, item[2] >= 90 and ink.accent or ink.text, string.format('%3d%%   ', item[2]))
       end
       for _, b in ipairs(wezterm.battery_info()) do
          local low = b.state_of_charge <= 0.2 and b.state ~= 'Charging'
