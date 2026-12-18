@@ -6,6 +6,15 @@ return {
    exit_behavior_messaging = 'Verbose',
    status_update_interval = 500, -- also the walking speed of the cat (utils/cat.lua)
    audible_bell = 'Disabled',
+   -- OSC 9 / OSC 777 desktop notifications from programs: only when you aren't looking at that pane
+   notification_handling = 'SuppressFromFocusedPane',
+
+   -- extra QuickSelect (Alt+Shift+Space) targets, on top of the built-in hashes, URLs, IPs, numbers
+   quick_select_patterns = {
+      '[A-Za-z]:\\\\[^\\s:"\'<>|]+', -- Windows path: C:\Users\...
+      '(?:[\\w.~-]*/)+[\\w.-]+(?::\\d+)*', -- unix-style path, with optional :line:col
+      '[\\w-]+\\.[A-Za-z0-9]{1,5}(?::\\d+)+', -- file.ext:line(:col)
+   },
 
    scrollback_lines = 20000,
 

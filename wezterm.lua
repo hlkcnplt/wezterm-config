@@ -1,5 +1,6 @@
 require('events.status').setup()
 require('events.tabs').setup()
+require('events.bell').setup()
 require('events.gui-startup').setup()
 
 return require('config')

@@ -33,6 +33,8 @@ local keys = {
    { key = 'F11', mods = 'NONE', action = act.ToggleFullScreen },
    { key = 'F12', mods = 'NONE', action = act.ShowDebugOverlay },
    { key = 'f',   mods = MOD,     action = act.Search({ CaseInSensitiveString = '' }) },
+   -- label hashes, paths, URLs, IPs on screen; type the label to copy it (uppercase label = copy and paste)
+   { key = 'Space', mods = MOD,   action = act.QuickSelect },
    {
       key = 'u',
       mods = MOD,

@@ -46,6 +46,8 @@ end
 
 M.setup = function()
    wezterm.on('update-status', function(window, pane)
+      require('events.bell').clear_seen(window)
+
       -- left: workspace, or the active mode
       local mode = window:active_key_table()
       local name = mode and mode:gsub('_', ' '):upper() or window:active_workspace()

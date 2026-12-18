@@ -70,14 +70,17 @@ M.setup = function()
 
       local bg = tab.is_active and ink.raised or 'rgba(0, 0, 0, 0)'
       local fg = tab.is_active and ink.bright or (hover and ink.text or ink.dim)
-      local index = tostring(tab.tab_index + 1)
+      -- a bell (Claude waiting, build done) replaces the number until you look at the tab
+      local rang = not tab.is_active and require('events.bell').tab_rang(tab)
+      local index = rang and wezterm.nerdfonts.md_bell_ring or tostring(tab.tab_index + 1)
       -- room for: 2 left, index, 2 gap, 2 right
-      local text = wezterm.truncate_right(label(tab), math.max(1, max_width - #index - 6))
+      local text = wezterm.truncate_right(label(tab), math.max(1, max_width - wezterm.column_width(index) - 6))
 
       return {
-         { Background = { Color = bg } },
-         { Foreground = { Color = (tab.is_active or unseen) and ink.accent or ink.dim } },
+         { Background = { Color = rang and ink.accent or bg } },
+         { Foreground = { Color = rang and ink.bg or ((tab.is_active or unseen) and ink.accent or ink.dim) } },
          { Text = '  ' .. index .. '  ' },
+         { Background = { Color = bg } },
          { Foreground = { Color = fg } },
          { Text = text .. (tab.active_pane.is_zoomed and ' +' or '  ') },
       }
