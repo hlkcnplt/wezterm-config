@@ -22,11 +22,27 @@ function M.tab_rang(tab)
    return false
 end
 
+---@return boolean true if any pane rang and hasn't been seen yet
+function M.any_rang()
+   for _ in pairs(rung()) do
+      return true
+   end
+   return false
+end
+
 ---Clear the mark once the pane is in front of you. Called from the status update.
 function M.clear_seen(window)
+   local panes = rung()
    local active = window:active_pane()
    if window:is_focused() and active then
-      rung()[tostring(active:pane_id())] = nil
+      panes[tostring(active:pane_id())] = nil
+   end
+   -- forget panes that were closed before you looked at them
+   for id in pairs(panes) do
+      local ok, pane = pcall(wezterm.mux.get_pane, tonumber(id))
+      if not ok or not pane then
+         panes[id] = nil
+      end
    end
 end
 

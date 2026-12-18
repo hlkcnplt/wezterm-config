@@ -25,7 +25,6 @@ end
 ---@type Key[]
 local keys = {
    -- misc --
-   { key = 'F1',  mods = 'NONE', action = act.ActivateCopyMode },
    { key = 'F2',  mods = 'NONE', action = act.ActivateCommandPalette },
    { key = 'F3',  mods = 'NONE', action = act.ShowLauncher },
    { key = 'F4',  mods = 'NONE', action = act.ShowLauncherArgs({ flags = 'FUZZY|TABS' }) },
@@ -33,8 +32,6 @@ local keys = {
    { key = 'F11', mods = 'NONE', action = act.ToggleFullScreen },
    { key = 'F12', mods = 'NONE', action = act.ShowDebugOverlay },
    { key = 'f',   mods = MOD,     action = act.Search({ CaseInSensitiveString = '' }) },
-   -- label hashes, paths, URLs, IPs on screen; type the label to copy it (uppercase label = copy and paste)
-   { key = 'Space', mods = MOD,   action = act.QuickSelect },
    {
       key = 'u',
       mods = MOD,

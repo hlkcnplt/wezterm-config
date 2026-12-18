@@ -7,6 +7,14 @@ local cat = require('utils.cat')
 
 local nf = wezterm.nerdfonts
 local CLEAR = 'rgba(0, 0, 0, 0)'
+local scheme = require('colors.ink').scheme
+
+-- modes: their own color in the bottom-left pill and on the cursor
+local MODES = {
+   resize = { label = 'RESIZE', color = scheme.ansi[3] }, -- green
+   search_mode = { label = 'SEARCH', color = scheme.ansi[4] }, -- yellow
+   zoom = { label = 'ZOOM', color = scheme.ansi[5] }, -- blue
+}
 
 local M = {}
 
@@ -44,16 +52,63 @@ local function add(items, bg, fg, text, bold)
    table.insert(items, { Text = text })
 end
 
+---Text in a rounded pill
+local function pill(items, bg, fg, text, bold)
+   add(items, CLEAR, bg, nf.ple_left_half_circle_thick)
+   add(items, bg, fg, text, bold)
+   add(items, CLEAR, bg, nf.ple_right_half_circle_thick)
+end
+
+---@return table|nil the mode you're in: a key table, or a zoomed pane
+local function current_mode(window)
+   local key_table = window:active_key_table()
+   if key_table then
+      return MODES[key_table] or { label = key_table:gsub('_', ' '):upper(), color = ink.bright }
+   end
+   local tab = window:active_tab()
+   for _, p in ipairs(tab and tab:panes_with_info() or {}) do
+      if p.is_active and p.is_zoomed then
+         return MODES.zoom
+      end
+   end
+end
+
+---Cursor in the mode's color, back to normal after. Only touches the overrides on a change,
+---and keeps the others (F7 tab bar toggle).
+local function mode_cursor(window, mode)
+   local color = mode and mode.color or nil
+   local id = tostring(window:window_id())
+   wezterm.GLOBAL.mode_cursor = wezterm.GLOBAL.mode_cursor or {}
+   if wezterm.GLOBAL.mode_cursor[id] == (color or '') then
+      return
+   end
+   wezterm.GLOBAL.mode_cursor[id] = color or ''
+   local overrides = window:get_config_overrides() or {}
+   if color then
+      local colors = {}
+      for k, v in pairs(scheme) do
+         colors[k] = v
+      end
+      colors.cursor_bg = color
+      colors.cursor_border = color
+      overrides.colors = colors
+   else
+      overrides.colors = nil
+   end
+   window:set_config_overrides(overrides)
+end
+
 M.setup = function()
    wezterm.on('update-status', function(window, pane)
       require('events.bell').clear_seen(window)
 
-      -- left: workspace, or the active mode
-      local mode = window:active_key_table()
-      local name = mode and mode:gsub('_', ' '):upper() or window:active_workspace()
+      -- left: workspace, or the mode you're in
+      local mode = current_mode(window)
+      mode_cursor(window, mode)
       local left = {}
-      add(left, mode and ink.bright or ink.accent, ink.bg, '  ' .. name .. '  ', true)
       add(left, CLEAR, ink.dim, ' ')
+      pill(left, mode and mode.color or ink.accent, ink.bg, ' ' .. (mode and mode.label or window:active_workspace()) .. ' ', true)
+      add(left, CLEAR, ink.dim, '  ')
       window:set_left_status(wezterm.format(left))
 
       -- right: where you are, and the time
@@ -80,7 +135,8 @@ M.setup = function()
          local text = string.format('%.0f%%   ', b.state_of_charge * 100)
          add(right, CLEAR, low and ink.accent or ink.text, text)
       end
-      add(right, ink.raised, ink.bright, wezterm.strftime('  %d.%m  %H:%M  '))
+      pill(right, ink.raised, ink.bright, wezterm.strftime(' %d.%m  %H:%M '))
+      add(right, CLEAR, ink.dim, ' ')
 
       -- middle: the cat. With many tabs open WezTerm cuts this side first, so it hides behind them
       local width = 0
@@ -90,7 +146,8 @@ M.setup = function()
       local tab = window:active_tab()
       local middle = {}
       if tab then
-         add(middle, CLEAR, ink.accent, cat(tab:get_size().cols, width))
+         local mood = { cpu = cpu, alert = require('events.bell').any_rang() }
+         add(middle, CLEAR, ink.accent, cat(tab:get_size().cols, width, mood))
       end
       window:set_right_status(wezterm.format(middle) .. wezterm.format(right))
    end)
