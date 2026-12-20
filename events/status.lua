@@ -104,7 +104,9 @@ M.setup = function()
 
       -- left: workspace, or the mode you're in
       local mode = current_mode(window)
-      mode_cursor(window, mode)
+      -- only zoom recolors the cursor: set_config_overrides reloads the config, and a reload
+      -- drops the active key table, so doing it in resize/search mode would end that mode at once
+      mode_cursor(window, mode == MODES.zoom and mode or nil)
       local left = {}
       add(left, CLEAR, ink.dim, ' ')
       pill(left, mode and mode.color or ink.accent, ink.bg, ' ' .. (mode and mode.label or window:active_workspace()) .. ' ', true)
@@ -146,7 +148,7 @@ M.setup = function()
       local tab = window:active_tab()
       local middle = {}
       if tab then
-         local mood = { cpu = cpu, alert = require('events.bell').any_rang() }
+         local mood = { cpu = cpu, ram = ram, alert = require('events.bell').any_rang() }
          add(middle, CLEAR, ink.accent, cat(tab:get_size().cols, width, mood))
       end
       window:set_right_status(wezterm.format(middle) .. wezterm.format(right))
