@@ -119,6 +119,9 @@ local keys = {
    { key = 'End',      mods = MOD,      action = act.ScrollToBottom },
 
    -- font size (also CTRL + mouse wheel) --
+   -- arrows, not +/-: those move around on non-US layouts (e.g. Turkish Q)
+   { key = 'UpArrow',   mods = 'CTRL', action = act.IncreaseFontSize },
+   { key = 'DownArrow', mods = 'CTRL', action = act.DecreaseFontSize },
    { key = '0', mods = 'CTRL', action = act.ResetFontSize },
 
    -- resize mode: hjkl = pane size, PageUp/PageDown = font size --
